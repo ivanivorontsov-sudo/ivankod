@@ -128,7 +128,7 @@ function targets(kind){ return ({
  node:[['build','npm run build']],
  python:[['check','Проверка синтаксиса'],['exe','EXE (PyInstaller)'],['portable','Портативный ZIP'],['installer','Установщик NSIS']],
  web:[['exe','Программа для ПК (EXE, за секунды)'],['installer','Установщик для ПК'],['apk','APK для телефона (за секунды)']],
- ponyatny:[['check','Проверка (ponyatny проверить)'],['exe','EXE настоящим компилятором (ponyatny собрать)'],['run','Запуск']],
+ ponyatny:[['check','Проверка (ponyatny проверить)'],['exe','EXE настоящим компилятором (ponyatny собрать)'],['native','Машинный код x86-64 без Node.js (ponyatny собрать --нативно)'],['run','Запуск']],
  nsis:[['installer','makensis']],unknown:[]})[kind]||[] }
 function gradleCmd(root){ if(fs.existsSync(path.join(root,W?'gradlew.bat':'gradlew'))) return W?'gradlew.bat':'./gradlew'; return 'gradle' }
 function pyEntry(root,o){ if(o.main&&/\.py$/i.test(o.main)) return path.relative(root,path.resolve(root,o.main)); for(const f of ['main.py','run.py','app.py','__main__.py','manage.py']) if(fs.existsSync(path.join(root,f))) return f; const py=fs.readdirSync(root).filter(f=>/\.py$/i.test(f)&&!/^test/i.test(f)); return py[0]||'main.py' }
@@ -167,7 +167,7 @@ function cmdFor(root,kind,target,o={}){ const W=o.win!=null?o.win:process.platfo
   case 'python:exe': return `${pyi} --onefile --distpath "${pub}" "${ent}"`;
   case 'python:portable': return `${pyi} --onedir --distpath "${pub}" "${ent}" && ${mk}`;
   case 'python:installer': return `${pyi} --onedir --distpath "${pub}" "${ent}" && ${nsi(P.join(pubAbs,name))}`;
-  case 'ponyatny:check': case 'ponyatny:exe': case 'ponyatny:run': { const NB=require('./nativebuild.js'); const b=NB.ponBin(); const pon=fs.readdirSync(root).filter(f=>/\.pon$/i.test(f)); const main=pon.find(f=>/^(главная|main|программа)\.pon$/i.test(f))||pon[0]; const q=s=>'"'+s+'"'; if(!b) return null; return target==='check'?pon.map(f=>q(b)+' проверить '+q(f)).join(' && '):target==='run'?q(b)+' запустить '+q(main):(W?'':'mkdir -p ivancode-out && ')+q(b)+' собрать '+q(main)+' -o '+q((W?'ivancode-out\\':'ivancode-out/')+main.replace(/\.pon$/i,'')+(W?'.exe':'')) }
+  case 'ponyatny:check': case 'ponyatny:exe': case 'ponyatny:native': case 'ponyatny:run': { const NB=require('./nativebuild.js'); const b=NB.ponBin(); const pon=fs.readdirSync(root).filter(f=>/\.pon$/i.test(f)); const main=pon.find(f=>/^(главная|main|программа)\.pon$/i.test(f))||pon[0]; const q=s=>'"'+s+'"'; if(!b) return null; return target==='check'?pon.map(f=>q(b)+' проверить '+q(f)).join(' && '):target==='run'?q(b)+' запустить '+q(main):(W?'':'mkdir -p ivancode-out && ')+q(b)+' собрать '+q(main)+' -o '+q((W?'ivancode-out\\':'ivancode-out/')+main.replace(/\.pon$/i,'')+(W?'.exe':''))+(target==='native'?' --нативно --цель '+(W?'windows':'linux'):'') }
  case 'nsis:installer': return 'makensis '+fs.readdirSync(root).filter(f=>/\.nsi$/i.test(f)).map(f=>`"${f}"`).join(' ') }
  return null }
 // ---- значок проекта (.ivancode/icon, файлы готовит окно студии через canvas) ----

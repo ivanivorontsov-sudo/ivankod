@@ -23,7 +23,7 @@ else
 fi
 tar -xzf "$tmp/$tarname" -C "$tmp"
 NODE_DIR="$tmp/node-${NODE_VER}-${plat}"
-(cd "$SRC" && node scripts/gen-std.js && node scripts/gen-licenzii.js)
+(cd "$SRC" && node scripts/gen-std.js && node scripts/gen-licenzii.js && node scripts/gen-rt.js)
 if ! command -v bun >/dev/null 2>&1; then
   curl -fsSL https://bun.sh/install | bash
   export PATH="${HOME}/.bun/bin:${PATH}"
