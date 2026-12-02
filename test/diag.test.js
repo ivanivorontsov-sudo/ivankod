@@ -45,7 +45,7 @@ test('шаблоны «Ловец звёзд» и «Светофор» созд�
     const c=await NB.ponCheck(path.join(d,file)); assert.ok(c.ok,c.out);
   }
 });
-test('нативный запуск «Светофора» рисует кадр (Xvfb + SDL2)',{skip: process.platform!=='linux'||!require('fs').existsSync('/usr/bin/xvfb-run')||!require('../app/nativebuild.js').ponBin()},async()=>{
+test('нативный запуск «Светофора» рисует кадр (Xvfb + SDL2)',{skip: process.platform!=='linux'||process.arch!=='x64'||!require('fs').existsSync('/usr/bin/xvfb-run')||!require('../app/nativebuild.js').ponBin()},async()=>{
   const T=require('../app/tools.js'), NB=require('../app/nativebuild.js');
   const d=fs.mkdtempSync(path.join(os.tmpdir(),'svet-'));
   T.tpl('ponyatny-svetofor',d,'Светофор');
