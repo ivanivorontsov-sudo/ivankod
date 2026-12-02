@@ -40,21 +40,31 @@ async function ktPrewarm(dir,o={}){ fs.mkdirSync(dir,{recursive:true}); ktWrite(
 // ---------- Понятный ----------
 function ponName(){ return W?'ponyatny.exe':process.platform==='darwin'?'ponyatny-macos':'ponyatny-linux' }
 function ponBin(o={}){ const n=ponName(); const c=[o.bin,process.env.IVANCODE_PON,process.resourcesPath&&path.join(process.resourcesPath,'ponyatny',n),path.join(__dirname,'..','bin',n)].filter(Boolean); return c.find(f=>{ try{ return fs.existsSync(f) }catch{ return false } })||null }
+/** Папка со встроенным компилятором: в Windows-сборке рядом лежат SDL2.dll и SDL2_image.dll. */
+function ponDir(o={}){ const b=o.bin||ponBin(o); return b?path.dirname(b):null }
+const SDL_FILES=['SDL2.dll','SDL2_image.dll','LICENSE-SDL2.txt']
+function copySdl(dest,o={}){ const src=ponDir(o); if(!src||!dest) return []; const out=[];
+  try{ fs.mkdirSync(dest,{recursive:true}) }catch{}
+  for(const n of SDL_FILES){ const f=path.join(src,n); if(fs.existsSync(f)){ fs.copyFileSync(f,path.join(dest,n)); out.push(n) } }
+  return out }
+function ponEnv(o={}){ const env={...(o.env||process.env)}; const dir=ponDir(o); if(dir){ const sep=W?';':path.delimiter; const prev=env.PATH||env.Path||''; env.PATH=dir+sep+prev; if(W||env.Path) env.Path=env.PATH } return env }
 // под wine вывод в канал ломается (EBADF) — для тестов на Linux можно запускать .exe через wine с выводом в файл
 async function ponRun(args,o={}){ const bin=o.bin||ponBin(); if(!bin) return {code:-1,out:'Компилятор «Понятный» не найден в студии',ms:0};
+ const env=ponEnv({...o,bin});
  if(/\.exe$/i.test(bin)&&!W){ const of=path.join(os.tmpdir(),'pon-'+process.pid+'-'+Date.now()+'.txt'); const fd=fs.openSync(of,'w'); const t0=Date.now();
-  const r=cp.spawnSync('wine',[bin,...args],{cwd:o.cwd,stdio:['ignore',fd,fd],env:{...process.env,WINEDEBUG:'-all'},timeout:o.timeout||120e3}); fs.closeSync(fd); const out=fs.readFileSync(of,'utf8'); fs.rmSync(of,{force:true}); return {code:r.status==null?-1:r.status,out,ms:Date.now()-t0} }
- return run(bin,args,{cwd:o.cwd,timeout:o.timeout||120e3,input:o.input}) }
+  const r=cp.spawnSync('wine',[bin,...args],{cwd:o.cwd,stdio:['ignore',fd,fd],env:{...env,WINEDEBUG:'-all',WINEDLLOVERRIDES:(env.WINEDLLOVERRIDES?env.WINEDLLOVERRIDES+';':'')+'SDL2,SDL2_image=n'},timeout:o.timeout||120e3}); fs.closeSync(fd); const out=fs.readFileSync(of,'utf8'); fs.rmSync(of,{force:true}); return {code:r.status==null?-1:r.status,out,ms:Date.now()-t0} }
+ return run(bin,args,{cwd:o.cwd,env,timeout:o.timeout||120e3,input:o.input}) }
 async function ponCheck(file,o={}){ const r=await ponRun(['проверить',path.basename(file)],{...o,cwd:path.dirname(file)}); const errs=P.parseErrors(r.out); return {ok:r.code===0,errors:errs.filter(e=>e.kind==='error'),warns:errs.filter(e=>e.kind==='warn'),out:r.out,ms:r.ms} }
 // пробный запуск: ввод — несколько «1» и пустой ввод, ограничение по времени; ловлю ошибки выполнения
 async function ponSmoke(file,o={}){ const r=await ponRun(['запустить',path.basename(file)],{...o,cwd:path.dirname(file),input:o.input!=null?o.input:'1\n2\n0\n0\n0\n',timeout:o.timeout||8000}); const errs=P.parseErrors(r.out).filter(e=>e.kind==='error'); const hung=/\[превышено время/.test(r.out);
  return {ok:r.code===0&&!errs.length,errors:errs,hung,out:r.out.slice(-3000),ms:r.ms} }
 async function ponBuild(file,exe,o={}){ fs.mkdirSync(path.dirname(exe),{recursive:true}); try{ fs.rmSync(exe,{force:true}) }catch{}
  const rel=path.relative(path.dirname(file),exe); const r=await ponRun(['собрать',path.basename(file),'-o',rel],{...o,cwd:path.dirname(file),timeout:o.timeout||180e3}); const ok=r.code===0&&fs.existsSync(exe);
- return {ok,exe:ok?exe:null,size:ok?fs.statSync(exe).size:0,errors:P.parseErrors(r.out).filter(e=>e.kind==='error'),out:r.out,ms:r.ms} }
+ const sdl=ok?copySdl(path.dirname(exe),o):[];
+ return {ok,exe:ok?exe:null,size:ok?fs.statSync(exe).size:0,sdl,errors:P.parseErrors(r.out).filter(e=>e.kind==='error'),out:r.out,ms:r.ms} }
 const LANGS={python:'.py',javascript:'.js',csharp:'.cs'};
 async function ponTranslate(file,lang,o={}){ if(!LANGS[lang]) return {ok:false,out:'неизвестный язык: '+lang}; const r=await ponRun(['перевести',path.basename(file),'--в',lang,...(o.latin?['--латиница']:[])],{...o,cwd:path.dirname(file)}); const outF=file.replace(/\.pon$/i,'')+LANGS[lang]; return {ok:r.code===0&&fs.existsSync(outF),file:outF,out:r.out,ms:r.ms} }
-module.exports={ktHealEnv,mirror,asciiBase,run,writeTree,ktWrite,ktBuild,ktPrewarm,APK_REL,ponBin,ponRun,ponCheck,ponSmoke,ponBuild,ponTranslate,LANGS};
+module.exports={ktHealEnv,mirror,asciiBase,run,writeTree,ktWrite,ktBuild,ktPrewarm,APK_REL,ponBin,ponDir,copySdl,ponEnv,ponRun,ponCheck,ponSmoke,ponBuild,ponTranslate,LANGS};
 // самоучитель: проверить и запустить кусок кода во временной папке (+ файлы урока)
 async function ponTry(code,o={}){ const d=fs.mkdtempSync(path.join(os.tmpdir(),'pon-tut-')); try{ for(const [n,t] of Object.entries(o.files||{})) fs.writeFileSync(path.join(d,n),t); const f=path.join(d,'урок.pon'); fs.writeFileSync(f,code);
  const c=await ponCheck(f,o); if(!c.ok) return {compiled:false,error:P.fmtErrors(c.errors).join('\n')||c.out,out:c.out,warns:c.warns};

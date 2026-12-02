@@ -262,6 +262,9 @@ function tpl(kind,root,name,opt){ opt=opt||{}; const W_=(f,t)=>{ const p=path.jo
   W_('tests/test_app.py',`from app import create_app\n\n\ndef test_index(tmp_path):\n    app = create_app({"DATABASE": str(tmp_path / "t.db"), "TESTING": True})\n    r = app.test_client().get("/")\n    assert r.status_code == 200\n`);
   W_('.gitignore','__pycache__/\nivancode-out/\n*.spec\n.pytest_cache/\n'); return 'python' }
  if(kind==='python'){ W_('main.py',`def main():\n    name = input("Как вас зовут? ")\n    print(f"Привет, {name}! Это ${name}.")\n\n\nif __name__ == "__main__":\n    main()\n`); W_('requirements.txt',''); W_('.gitignore','__pycache__/\nbuild/\ndist/\nivancode-out/\n*.spec\n'); return 'python' }
+ if(kind==='ponyatny-lovec'||kind==='ponyatny-svetofor'){ const n=kind==='ponyatny-lovec'?'lovec2d.pon':'svetofor.pon';
+  const src=path.join(__dirname,'primery',n); if(!fs.existsSync(src)) throw new Error('Нет примера '+n+' в студии');
+  W_(n, fs.readFileSync(src,'utf8')); W_('.gitignore','ivancode-out/\n'); return kind }
  if(kind==='ponyatny'){ W_('программа.pon',`# ${name} — программа на языке «Понятный»
 # F5 — запустить. Справка по языку: кнопка 📖 «Справка».
 подключи "стд/консоль"      # рамка() и другие помощники для консоли
