@@ -186,3 +186,30 @@ JetBrains Mono — Copyright 2020 The JetBrains Mono Project Authors. SIL Open F
  • decompyle3, uncompyle6, xdis — R. Bernstein и авторы, GPL-3.0 (через pip) — https://github.com/rocky
  • pycdc (Decompyle++) — если положить pycdc.exe в папку инструментов decomp, GPL-3.0 — https://github.com/zrax/pycdc
  • Ghidra 10.4 — NSA, Apache License 2.0 (по желанию, ~400 МБ) — https://github.com/NationalSecurityAgency/ghidra
+
+==================== SDL2 и SDL2_image (ИванКод 1.7.1, окна «Понятного» 2.9) ====================
+В Windows-сборку рядом с ponyatny.exe кладутся официальные библиотеки:
+ • SDL2 2.32.10 для Windows x64 — Copyright (C) 1997-2025 Sam Lantinga <slouken@libsdl.org>
+ • SDL2_image 2.8.12 для Windows x64 — Copyright (C) 1997-2025 Sam Lantinga
+Лицензия zlib (https://www.libsdl.org/license.php, текст также в resources/ponyatny/LICENSE-SDL2.txt):
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+В Linux .deb зависит от пакета libsdl2-2.0-0; libsdl2-image-2.0-0 указан как рекомендуемый
+(нужен для картинок PNG и JPG). Эти пакеты в установщик не входят.
+Шрифт текста в нативных окнах «Понятного» — часть GNU Unifont, SIL Open Font License 1.1
+(текст есть в лицензиях компилятора: ponyatny лицензии).

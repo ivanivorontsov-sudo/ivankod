@@ -1,6 +1,6 @@
 {
   "name": "ivancode",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "ИванКод — студия разработки с ИИ",
   "main": "app/main.js",
   "author": "Воронцов Иван Игоревич",
@@ -49,6 +49,18 @@
         {
           "from": "bin/ponyatny.exe",
           "to": "ponyatny/ponyatny.exe"
+        },
+        {
+          "from": "bin/SDL2.dll",
+          "to": "ponyatny/SDL2.dll"
+        },
+        {
+          "from": "bin/SDL2_image.dll",
+          "to": "ponyatny/SDL2_image.dll"
+        },
+        {
+          "from": "bin/LICENSE-SDL2.txt",
+          "to": "ponyatny/LICENSE-SDL2.txt"
         }
       ]
     },
@@ -83,7 +95,13 @@
       "maintainer": "Воронцов Иван Игоревич <ivanivorontsov-sudo@users.noreply.github.com>"
     },
     "deb": {
-      "packageName": "ivancode"
+      "packageName": "ivancode",
+      "fpm": [
+        "--depends",
+        "libsdl2-2.0-0",
+        "--deb-recommends",
+        "libsdl2-image-2.0-0"
+      ]
     },
     "mac": {
       "target": [

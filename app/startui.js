@@ -79,7 +79,7 @@ window.openDiag=async function(opt={}){ const o=overlay('diag',`<header><h2>🩺
 try{ api.on('diag:log',t=>{ const l=$q('#dg-log'); if(l){ l.textContent+=t; l.scrollTop=1e9 } }) }catch{}
 
 // ===================== Мастер нового проекта =====================
-const TYPES=[['ponyatny','🇷🇺','«Понятный»','программа на русском языке, без установки инструментов','pon'],['android-kotlin','📱','Android (Kotlin)','приложение для телефона, APK','android'],['winforms','🪟','Windows (C#, окна)','программа Windows Forms','cs'],['wpf','🪟','Windows (C#, WPF)','современные окна на XAML','cs'],['html','🌐','Веб-страница','HTML, CSS и JavaScript','fast'],['electron','🧩','Программа на HTML (Electron)','веб-технологии → EXE','fast'],['python','🐍','Python','консольная программа','x'],['android-java','📱','Android (Java)','приложение для телефона на Java','android']];
+const TYPES=[['ponyatny','🇷🇺','«Понятный»','программа на русском языке, без установки инструментов','pon'],['ponyatny-lovec','⭐','«Понятный»: игра «Ловец звёзд»','окно, кадры, клавиши и мышь (2.9)','pon'],['ponyatny-svetofor','🚦','«Понятный»: окно «Светофор»','кнопки, рисунок и поле ввода (2.9)','pon'],['android-kotlin','📱','Android (Kotlin)','приложение для телефона, APK','android'],['winforms','🪟','Windows (C#, окна)','программа Windows Forms','cs'],['wpf','🪟','Windows (C#, WPF)','современные окна на XAML','cs'],['html','🌐','Веб-страница','HTML, CSS и JavaScript','fast'],['electron','🧩','Программа на HTML (Electron)','веб-технологии → EXE','fast'],['python','🐍','Python','консольная программа','x'],['android-java','📱','Android (Java)','приложение для телефона на Java','android']];
 window.openWizard=async function(pre){ let docs=''; try{ docs=await api.docsDir() }catch{} let type=pre||S.cfg.wizType||'ponyatny';
  const o=overlay('wiz',`<header><h2>📁 Новый проект</h2><button class="ivk-x" data-a="x" title="Закрыть (Esc)">✕</button></header><div class="wb">
  <label class="lbl" for="wz-name">1. Название <small>— как будет называться программа</small></label><input id="wz-name" style="width:100%" placeholder="Например: Копилка" maxlength="60" autocomplete="off">
@@ -100,8 +100,8 @@ window.openWizard=async function(pre){ let docs=''; try{ docs=await api.docsDir(
    const go=o.querySelector('#wz-go'); go.disabled=true; go.textContent='Создаю…';
    try{ let io={color:'#3f6fb5'}; if(type.startsWith('android')) try{ Object.assign(io,await makeIcon(n,io.color,null)) }catch{} const kind=await api.tpl(type,full,n,io); S.cfg.wizType=type; S.cfg.wizDir=d; saveCfg();
     o.classList.add('hidden'); if(!$q('#simple').classList.contains('hidden')) smShow(false); await openRoot(full);
-    const main={ponyatny:'программа.pon',python:'main.py',html:'index.html',electron:'index.html',winforms:'Program.cs',wpf:'MainWindow.xaml'}[type]; if(main) try{ await openFile(full+sep+main) }catch{}
-    toast('Проект создан: '+full+(kind==='ponyatny'?' — нажмите F5, чтобы запустить':'')) }catch(x){ go.disabled=false; go.textContent='✔ Создать проект'; err.textContent='Не получилось создать: '+(x.message||x) } } };
+    const main={ponyatny:'программа.pon','ponyatny-lovec':'lovec2d.pon','ponyatny-svetofor':'svetofor.pon',python:'main.py',html:'index.html',electron:'index.html',winforms:'Program.cs',wpf:'MainWindow.xaml'}[type]; if(main) try{ await openFile(full+sep+main) }catch{}
+    toast('Проект создан: '+full+(kind.startsWith('ponyatny')?' — нажмите F5, чтобы запустить':'')) }catch(x){ go.disabled=false; go.textContent='✔ Создать проект'; err.textContent='Не получилось создать: '+(x.message||x) } } };
  nm.oninput=upd; dir.oninput=upd; nm.onkeydown=e=>{ if(e.key==='Enter') o.querySelector('#wz-go').click() }; upd(); setTimeout(()=>nm.focus(),50); if(!DIAG.last) DIAG.run().then(upd) };
 
 // ===================== Стартовый экран =====================

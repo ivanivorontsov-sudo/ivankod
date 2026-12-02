@@ -34,3 +34,27 @@ test('Gradle находится и при старой JAVA_HOME (проверя
 test('JAVA_HOME не задана вовсе — Gradle всё равно проверяется с проверенной Java (ошибка 9009 из 1.3.0)',{skip:!JDK||!fs.existsSync('/workspace/sdk/gradle-8.10.2/bin/gradle')||process.platform==='win32'},()=>{ const save={...process.env}; try{ delete process.env.JAVA_HOME; process.env.PATH=path.join(JDK,'bin')+path.delimiter+'/workspace/sdk/gradle-8.10.2/bin'+path.delimiter+save.PATH; T.rescan(); assert.ok(T.found('gradle').found); assert.equal(T.buildEnv().JAVA_HOME,T.goodJdk().home) }finally{ for(const k of Object.keys(process.env)) if(!(k in save)) delete process.env[k]; Object.assign(process.env,save); T.rescan() } });
 const WNODE='/workspace/node-bins/node-v20.19.2-win-x64/node.exe';
 test('под wine: путь «C:\\Users\\Иван Дубль\\…\\ИванКод», .bat и папка из латиницы',{skip:!fs.existsSync(WNODE)||require('child_process').spawnSync('which',['wine']).status!==0},()=>{ const d=fs.mkdtempSync(path.join(os.tmpdir(),'wn-')); const r=require('child_process').spawnSync('bash',['-c',`wine "${WNODE}" test/wine/cyr-path.js > "${d}/o.txt" 2>/dev/null`],{cwd:path.join(__dirname,'..'),timeout:180000}); const o=fs.readFileSync(path.join(d,'o.txt'),'utf8'); assert.match(o,/RESULT PASS/,o) });
+
+test('шаблоны «Ловец звёзд» и «Светофор» создаются и проверяются компилятором 2.9',async()=>{
+  const T=require('../app/tools.js'), NB=require('../app/nativebuild.js');
+  for(const [kind,file,re] of [['ponyatny-lovec','lovec2d.pon',/Ловец звёзд/],['ponyatny-svetofor','svetofor.pon',/Светофор/]]){
+    const d=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'wz-')),kind);
+    fs.mkdirSync(d); assert.equal(T.tpl(kind,d,'Пример'),kind);
+    assert.equal(T.detect(d),'ponyatny');
+    const src=fs.readFileSync(path.join(d,file),'utf8'); assert.match(src,re);
+    const c=await NB.ponCheck(path.join(d,file)); assert.ok(c.ok,c.out);
+  }
+});
+test('нативный запуск «Светофора» рисует кадр (Xvfb + SDL2)',{skip: process.platform!=='linux'||!require('fs').existsSync('/usr/bin/xvfb-run')||!require('../app/nativebuild.js').ponBin()},async()=>{
+  const T=require('../app/tools.js'), NB=require('../app/nativebuild.js');
+  const d=fs.mkdtempSync(path.join(os.tmpdir(),'svet-'));
+  T.tpl('ponyatny-svetofor',d,'Светофор');
+  const snap=path.join(d,'кадр.bmp');
+  const r=await NB.ponRun(['запустить','svetofor.pon'],{cwd:d,env:{...process.env,PONYATNY_SNIMOK:snap,SDL_VIDEODRIVER:'dummy'},timeout:20000});
+  // ponRun не использует xvfb; запускаем через xvfb-run, если нет дисплея
+  if(!fs.existsSync(snap)){
+    const cp=require('child_process');
+    const p=cp.spawnSync('xvfb-run',['-a',NB.ponBin(),'запустить','svetofor.pon'],{cwd:d,encoding:'utf8',timeout:20000,env:{...process.env,PONYATNY_SNIMOK:snap}});
+    assert.ok(fs.existsSync(snap)&&fs.statSync(snap).size>100,'нет снимка: '+(p.stdout||'')+(p.stderr||''));
+  } else assert.ok(fs.statSync(snap).size>100);
+});
