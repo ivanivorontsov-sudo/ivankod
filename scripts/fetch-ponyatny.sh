@@ -13,4 +13,4 @@ gh release download v3.0.0 -R ivanivorontsov-sudo/ponyatny --clobber -D bin -p '
 gh release download toolchain -R ivanivorontsov-sudo/ivankod --clobber -D bin -p 'SDL2.dll' -p 'SDL2_image.dll' -p 'LICENSE-SDL2.txt'
 cp compiler/ponyatny.exe bin/ponyatny.exe
 chmod +x bin/ponyatny-linux 2>/dev/null || true
-bin/ponyatny-linux версия
+if [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ]; then bin/ponyatny-linux версия; fi
