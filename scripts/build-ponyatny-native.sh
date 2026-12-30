@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Собирает компилятор «Понятный» 3.0.0 из исходников (C + QuickJS-ng, без Node.js) для Linux arm64 и macOS,
+# Собирает компилятор «Понятный» 3.0.1 из исходников (C + QuickJS-ng, без Node.js) для Linux arm64 и macOS,
 # где готовых сборок в выпуске «Понятного» нет.
-# Использование: scripts/build-ponyatny-native.sh <исходники ponyatny v3.0.0> <выходной файл>
+# Использование: scripts/build-ponyatny-native.sh <исходники ponyatny v3.0.1> <выходной файл>
 set -euo pipefail
 SRC="${1:?исходники ponyatny}"
 OUT="${2:?выходной файл}"

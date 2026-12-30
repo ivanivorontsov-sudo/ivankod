@@ -214,11 +214,13 @@ freely, subject to the following restrictions:
 Шрифт текста в нативных окнах «Понятного» — часть GNU Unifont, SIL Open Font License 1.1
 (текст есть в лицензиях компилятора: ponyatny лицензии).
 
-==================== Компилятор «Понятный» 3.0.0 (ИванКод 1.8.0) ====================
-Встроенный компилятор языка «Понятный» — проект автора ИванКода (ivanivorontsov-sudo/ponyatny), выпуск v3.0.0.
+==================== Компилятор «Понятный» (ИванКод 1.8.0) ====================
+Встроенный компилятор языка «Понятный» — проект автора ИванКода (ivanivorontsov-sudo/ponyatny).
+ В выпуске ИванКода 1.8.0:
  • ponyatny-linux — из выпуска v3.0.0, сверен по SHA256SUMS.txt.
  • ponyatny.exe — собран из исходников v3.0.0 с исправлением UTF-8 (compiler/ponyatny_host-utf8.patch): изменённая версия.
  • Linux arm64 и macOS — собраны из исходников v3.0.0.
+ После 1.8.0: официальный выпуск v3.0.1 без изменений (ponyatny-linux и ponyatny.exe, сверка по SHA256SUMS.txt; arm64 и macOS — из исходников v3.0.1).
 В компилятор встроен QuickJS-ng 0.19.0 (Fabrice Bellard, Charlie Gordon, Ben Noordhuis, Saúl Ibarra Corretgé) — лицензия MIT:
 
 The MIT License (MIT)
