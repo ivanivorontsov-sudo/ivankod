@@ -35,7 +35,7 @@ test('JAVA_HOME не задана вовсе — Gradle всё равно про
 const WNODE='/workspace/node-bins/node-v20.19.2-win-x64/node.exe';
 test('под wine: путь «C:\\Users\\Иван Дубль\\…\\ИванКод», .bat и папка из латиницы',{skip:!fs.existsSync(WNODE)||require('child_process').spawnSync('which',['wine']).status!==0},()=>{ const d=fs.mkdtempSync(path.join(os.tmpdir(),'wn-')); const r=require('child_process').spawnSync('bash',['-c',`wine "${WNODE}" test/wine/cyr-path.js > "${d}/o.txt" 2>/dev/null`],{cwd:path.join(__dirname,'..'),timeout:180000}); const o=fs.readFileSync(path.join(d,'o.txt'),'utf8'); assert.match(o,/RESULT PASS/,o) });
 
-test('шаблоны «Ловец звёзд» и «Светофор» создаются и проверяются компилятором 2.9',async()=>{
+test('шаблоны «Ловец звёзд» и «Светофор» создаются и проверяются компилятором 3.0',async()=>{
   const T=require('../app/tools.js'), NB=require('../app/nativebuild.js');
   for(const [kind,file,re] of [['ponyatny-lovec','lovec2d.pon',/Ловец звёзд/],['ponyatny-svetofor','svetofor.pon',/Светофор/]]){
     const d=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'wz-')),kind);

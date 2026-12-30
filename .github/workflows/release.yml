@@ -23,9 +23,8 @@ jobs:
       - name: Ponyatny compiler
         shell: bash
         run: |
-          mkdir -p bin && cd bin
-          gh release download toolchain -R ${{ github.repository }} --clobber -p 'ponyatny*' -p 'SDL2*' -p 'LICENSE-SDL2.txt' -p SHA256SUMS.txt
-          sha256sum -c --ignore-missing SHA256SUMS.txt
+          bash scripts/fetch-ponyatny.sh
+          ls -la bin
       - run: npm run check
       - run: npm test
       - name: Web chat latency on mock sites
@@ -73,18 +72,17 @@ jobs:
         if: ${{ matrix.os == 'ubuntu-24.04-arm' }}
         with:
           repository: ivanivorontsov-sudo/ponyatny
-          ref: v2.9.0
+          ref: v3.0.0
           path: ponyatny-src
       - name: Ponyatny compiler
         run: |
           mkdir -p bin
           if [ "$(uname -m)" = x86_64 ]; then
-            gh release download toolchain -R ${{ github.repository }} --clobber -p ponyatny-linux -p SHA256SUMS.txt -D bin
+            gh release download v3.0.0 -R ivanivorontsov-sudo/ponyatny --clobber -p ponyatny-linux -p SHA256SUMS.txt -D bin
             (cd bin && grep ' ponyatny-linux$' SHA256SUMS.txt | sha256sum -c - && chmod +x ponyatny-linux)
             ./bin/ponyatny-linux версия
           else
-            (cd ponyatny-src && npm ci)
-            bash scripts/build-ponyatny-sea.sh "$PWD/bin/ponyatny-linux" "$PWD/ponyatny-src"
+            bash scripts/build-ponyatny-native.sh "$PWD/ponyatny-src" "$PWD/bin/ponyatny-linux"
           fi
       - run: npm run check
       - run: npm test
@@ -128,13 +126,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: ivanivorontsov-sudo/ponyatny
-          ref: v2.9.0
+          ref: v3.0.0
           path: ponyatny-src
       - run: npm ci
       - name: Ponyatny compiler
         run: |
-          (cd ponyatny-src && npm ci)
-          bash scripts/build-ponyatny-sea.sh "$PWD/bin/ponyatny-macos" "$PWD/ponyatny-src"
+          bash scripts/build-ponyatny-native.sh "$PWD/ponyatny-src" "$PWD/bin/ponyatny-macos"
       - run: npm run check
       - run: npm test
       - name: Web chat latency on mock sites

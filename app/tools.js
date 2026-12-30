@@ -128,7 +128,7 @@ function targets(kind){ return ({
  node:[['build','npm run build']],
  python:[['check','Проверка синтаксиса'],['exe','EXE (PyInstaller)'],['portable','Портативный ZIP'],['installer','Установщик NSIS']],
  web:[['exe','Программа для ПК (EXE, за секунды)'],['installer','Установщик для ПК'],['apk','APK для телефона (за секунды)']],
- ponyatny:[['check','Проверка (ponyatny проверить)'],['exe','EXE настоящим компилятором (ponyatny собрать)'],['native','Машинный код x86-64 без Node.js (ponyatny собрать --нативно)'],['run','Запуск']],
+ ponyatny:[['check','Проверка (ponyatny проверить)'],['exe','Программа: машинный код x86-64 без Node.js (ponyatny собрать)'],['native','Машинный код x86-64 без Node.js (ponyatny собрать --нативно)'],['run','Запуск']],
  nsis:[['installer','makensis']],unknown:[]})[kind]||[] }
 function gradleCmd(root){ if(fs.existsSync(path.join(root,W?'gradlew.bat':'gradlew'))) return W?'gradlew.bat':'./gradlew'; return 'gradle' }
 function pyEntry(root,o){ if(o.main&&/\.py$/i.test(o.main)) return path.relative(root,path.resolve(root,o.main)); for(const f of ['main.py','run.py','app.py','__main__.py','manage.py']) if(fs.existsSync(path.join(root,f))) return f; const py=fs.readdirSync(root).filter(f=>/\.py$/i.test(f)&&!/^test/i.test(f)); return py[0]||'main.py' }
@@ -262,7 +262,7 @@ function tpl(kind,root,name,opt){ opt=opt||{}; const W_=(f,t)=>{ const p=path.jo
   W_('tests/test_app.py',`from app import create_app\n\n\ndef test_index(tmp_path):\n    app = create_app({"DATABASE": str(tmp_path / "t.db"), "TESTING": True})\n    r = app.test_client().get("/")\n    assert r.status_code == 200\n`);
   W_('.gitignore','__pycache__/\nivancode-out/\n*.spec\n.pytest_cache/\n'); return 'python' }
  if(kind==='python'){ W_('main.py',`def main():\n    name = input("Как вас зовут? ")\n    print(f"Привет, {name}! Это ${name}.")\n\n\nif __name__ == "__main__":\n    main()\n`); W_('requirements.txt',''); W_('.gitignore','__pycache__/\nbuild/\ndist/\nivancode-out/\n*.spec\n'); return 'python' }
- if(kind==='ponyatny-lovec'||kind==='ponyatny-svetofor'){ const n=kind==='ponyatny-lovec'?'lovec2d.pon':'svetofor.pon';
+ if(kind==='ponyatny-lovec'||kind==='ponyatny-svetofor'||kind==='ponyatny-igra3d'){ const n=kind==='ponyatny-lovec'?'lovec2d.pon':kind==='ponyatny-igra3d'?'igra3d.pon':'svetofor.pon';
   const src=path.join(__dirname,'primery',n); if(!fs.existsSync(src)) throw new Error('Нет примера '+n+' в студии');
   W_(n, fs.readFileSync(src,'utf8')); W_('.gitignore','ivancode-out/\n'); return kind }
  if(kind==='ponyatny'){ W_('программа.pon',`# ${name} — программа на языке «Понятный»
